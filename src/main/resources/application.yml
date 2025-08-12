@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: order-ms
+
+  kafka:
+    bootstrap-servers: localhost:29092
+    consumer:
+      group-id: order-ms-consumer
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+  mail:
+    host: localhost
+    port: 1025
+    # username/password not required for MailHog
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+app:
+  topics:
+    main: order.updates
+    dlq: order.updates.dlq
+  notify:
+    email:
+      enabled: true
+      to: alerts@example.com
+    slack:
+      enabled: false
+      webhookUrl: ""
+
+server:
+  port: 8080
